@@ -1,0 +1,7 @@
+// For format details, see https://aka.ms/devcontainer.json.
+// Image built from docker/Dockerfile: MAGIA SDK + mgc + GVSoC + CV32 clang toolchain, in /app/magia-sdk.
+{
+	"name": "calindiaconu28/magia-apai26",
+	"image": "docker.io/calindiaconu28/magia-apai26:2026-12-14",
+	"remoteUser": "root"
+}

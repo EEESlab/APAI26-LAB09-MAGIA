@@ -1,0 +1,17 @@
+# Build and simulation output
+build/
+gvsoc_work/
+*.o
+*.d
+*.elf
+
+# Python
+__pycache__/
+*.pyc
+
+# Office lock files (Word, LibreOffice)
+~$*
+.~lock.*#
+
+# Windows download markers (WSL)
+*:Zone.Identifier
