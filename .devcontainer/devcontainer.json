@@ -1,8 +1,8 @@
 // For format details, see https://aka.ms/devcontainer.json.
-// Image built from docker/Dockerfile: MAGIA SDK + mgc + GVSoC + CV32 clang toolchain, in /app/magia-sdk.
+// Prebuilt image: MAGIA SDK + mgc + GVSoC + CV32 clang toolchain + Rust and the Perfetto converter, in /app/magia-sdk.
 {
 	"name": "calindiaconu28/magia-apai26",
-	"image": "docker.io/calindiaconu28/magia-apai26:2026-12-14",
+	"image": "docker.io/calindiaconu28/magia-apai26:2026-12-15",
 	"remoteUser": "root",
 	// Show the SDK in the workspace as ./magia-sdk (a symlink to /app/magia-sdk, gitignored).
 	// Edits there live in the container and are lost on "Rebuild Container".

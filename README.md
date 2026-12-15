@@ -17,7 +17,7 @@ Your edits inside `magia-sdk/` stay in the container: *Rebuild Container* discar
 **From a terminal:**
 
 ```sh
-docker run -it --rm -v "$PWD":/workspace calindiaconu28/magia-apai26:2026-12-14
+docker run -it --rm -v "$PWD":/workspace calindiaconu28/magia-apai26:2026-12-15
 ```
 
 ## First step: hello world on a 2x2 mesh
@@ -46,7 +46,17 @@ make -C magia-sdk run tiles=2 test=test_helloworld platform=gvsoc
 `tiles=N` selects an NxN mesh: use the same value for `make build` and `make run`
 (`run.sh N` does both). The image has GVSoC prebuilt for `tiles=1`, `2` and `4`.
 
-## The Docker image
+## Waveforms in Perfetto
 
-`docker/` holds the files the image is built from, with every component pinned to the commits
-validated for this lab. See the comments at the top of `docker/Dockerfile`.
+`make run_profiling` runs the same simulation with event tracing on and converts the trace for
+[Perfetto](https://ui.perfetto.dev/) (the converter is already built in the image):
+
+```sh
+make -C magia-sdk run_profiling tiles=2 test=test_helloworld GVSOC_WORK_DIR=$PWD/gvsoc_work
+```
+
+`GVSOC_WORK_DIR=$PWD/gvsoc_work` puts the output in this repo folder, so you can reach it from your
+computer: open [ui.perfetto.dev](https://ui.perfetto.dev/) in your browser and drag
+`gvsoc_work/trace.perfetto-trace` into it (or open it with the
+[Perfetto Trace](https://marketplace.visualstudio.com/items?itemName=drain99.perfetto-trace) VS Code
+extension). Add `profile_tile=<id>` to trace a single tile, which keeps traces of a 4x4 mesh small.
