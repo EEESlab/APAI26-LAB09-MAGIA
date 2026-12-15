@@ -3,5 +3,8 @@
 {
 	"name": "calindiaconu28/magia-apai26",
 	"image": "docker.io/calindiaconu28/magia-apai26:2026-12-14",
-	"remoteUser": "root"
+	"remoteUser": "root",
+	// Show the SDK in the workspace as ./magia-sdk (a symlink to /app/magia-sdk, gitignored).
+	// Edits there live in the container and are lost on "Rebuild Container".
+	"postCreateCommand": "ln -sfn /app/magia-sdk magia-sdk"
 }

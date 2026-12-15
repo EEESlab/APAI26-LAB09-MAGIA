@@ -15,3 +15,6 @@ __pycache__/
 
 # Windows download markers (WSL)
 *:Zone.Identifier
+
+# Symlink to /app/magia-sdk, created by the devcontainer
+magia-sdk
