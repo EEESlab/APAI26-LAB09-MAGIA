@@ -22,29 +22,23 @@ docker run -it --rm -v "$PWD":/workspace calindiaconu28/magia-apai26:2026-12-15
 
 ## First step: hello world on a 2x2 mesh
 
-From the repo folder, inside the container:
-
-```sh
-tasks/00_hello_world/run.sh
-```
-
-It builds the SDK's `test_helloworld`, runs it in GVSoC and checks that each of the 4 tiles prints:
-
-```
-Hello world! 0xc100bac7
-Hello world! -123
-```
-
-From the repo folder, the script runs these two commands (`-C` runs `make` in the SDK folder, so you
-don't need to `cd` there):
+From the repo folder, inside the container, build the SDK's `test_helloworld` and run it in GVSoC
+(`-C` runs `make` in the SDK folder, so you don't need to `cd` there):
 
 ```sh
 make -C magia-sdk build tiles=2 test=test_helloworld
 make -C magia-sdk run tiles=2 test=test_helloworld platform=gvsoc
 ```
 
-`tiles=N` selects an NxN mesh: use the same value for `make build` and `make run`
-(`run.sh N` does both). The image has GVSoC prebuilt for `tiles=1`, `2` and `4`.
+Each of the 4 tiles prints:
+
+```
+Hello world! 0xc100bac7
+Hello world! -123
+```
+
+`tiles=N` selects an NxN mesh: use the same value for `make build` and `make run`. The image has
+GVSoC prebuilt for `tiles=1`, `2` and `4`.
 
 ## Waveforms in Perfetto
 
