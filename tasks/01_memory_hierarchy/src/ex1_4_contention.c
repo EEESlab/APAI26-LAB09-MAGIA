@@ -22,7 +22,8 @@
 static uint8_t l2_src[N_TILES][LEN] __attribute__((aligned(64)));
 static volatile uint32_t cycles[4][N_TILES];
 
-static uint32_t idma_in(uint32_t l2, uint32_t l1, uint32_t len)
+// The measured functions are noinline so that they show up by name in the Perfetto trace.
+static __attribute__((noinline)) uint32_t idma_in(uint32_t l2, uint32_t l1, uint32_t len)
 {
     mg_event_t evt;
     uint32_t t0 = perf_get_cycles();

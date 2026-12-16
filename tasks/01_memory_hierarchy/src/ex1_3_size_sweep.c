@@ -22,7 +22,8 @@ static uint8_t l2_src[MAX_LEN] __attribute__((aligned(64)));
 static uint8_t l2_matrix[MAX_ROWS * ROW_PITCH] __attribute__((aligned(64)));
 static volatile uint32_t sweep_cycles[2][N_SIZES];
 
-static uint32_t idma_in(uint32_t l2, uint32_t l1, uint32_t len)
+// The measured functions are noinline so that they show up by name in the Perfetto trace.
+static __attribute__((noinline)) uint32_t idma_in(uint32_t l2, uint32_t l1, uint32_t len)
 {
     mg_event_t evt;
     uint32_t t0 = perf_get_cycles();
@@ -32,7 +33,7 @@ static uint32_t idma_in(uint32_t l2, uint32_t l1, uint32_t len)
 }
 
 /** 1) rows 1D transfers of len bytes, each waited before the next. */
-static uint32_t block_1d_blocking(uint32_t l2, uint32_t l1, uint32_t len, uint32_t rows)
+static __attribute__((noinline)) uint32_t block_1d_blocking(uint32_t l2, uint32_t l1, uint32_t len, uint32_t rows)
 {
     // ---- STUDENT CODE BEGIN (1.3a) ----
     mg_event_t evt;
@@ -47,7 +48,7 @@ static uint32_t block_1d_blocking(uint32_t l2, uint32_t l1, uint32_t len, uint32
 
 /** 2) rows 1D transfers issued back to back; transfers complete in order, so waiting for the
  *  last one is enough. */
-static uint32_t block_1d_queued(uint32_t l2, uint32_t l1, uint32_t len, uint32_t rows)
+static __attribute__((noinline)) uint32_t block_1d_queued(uint32_t l2, uint32_t l1, uint32_t len, uint32_t rows)
 {
     // ---- STUDENT CODE BEGIN (1.3b) ----
     mg_event_t evt;

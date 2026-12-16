@@ -25,8 +25,9 @@ static uint32_t check(volatile uint32_t *dst, uint32_t len)
     return errors;
 }
 
+// The measured functions are noinline so that they show up by name in the Perfetto trace.
 /** a) and b): copy len bytes from src to dst with the CV32 core, return the cycles. */
-static uint32_t core_copy(uint32_t src, uint32_t dst, uint32_t len)
+static __attribute__((noinline)) uint32_t core_copy(uint32_t src, uint32_t dst, uint32_t len)
 {
     // ---- STUDENT CODE BEGIN (1.1a) ----
     volatile uint32_t *s = (volatile uint32_t *)src;
@@ -39,7 +40,7 @@ static uint32_t core_copy(uint32_t src, uint32_t dst, uint32_t len)
 }
 
 /** c): copy len bytes from L2 to this tile's L1 with the iDMA, return the cycles. */
-static uint32_t idma_copy(uint32_t l2, uint32_t l1, uint32_t len)
+static __attribute__((noinline)) uint32_t idma_copy(uint32_t l2, uint32_t l1, uint32_t len)
 {
     // ---- STUDENT CODE BEGIN (1.1b) ----
     mg_event_t evt;
