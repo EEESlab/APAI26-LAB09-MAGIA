@@ -9,7 +9,9 @@ foreach(src ${EX1_SRCS})
 
     add_executable(${TEST_NAME} src/${src})
     target_include_directories(${TEST_NAME} PUBLIC include)
-    target_compile_options(${TEST_NAME} PRIVATE -O2)
+    # -mllvm=--hwloops-disable: the CORE-V hardware loops of this clang can produce wrong code after
+    # a loop (see tasks/02_compute_engines/CMakeLists.txt).
+    target_compile_options(${TEST_NAME} PRIVATE -O2 -mllvm=--hwloops-disable)
     target_link_libraries(${TEST_NAME} PUBLIC runtime hal mglib)
 
     # Disassembly next to the binary (used by `make run_profiling` to name the functions)
