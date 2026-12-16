@@ -19,6 +19,5 @@ change to the sources. For a waveform, replace `run ... platform=gvsoc` with
 |---|---|
 | `test_ex1_1_core_vs_idma` | CV32 core copy (L1 -> L1, L2 -> L1) vs. iDMA (L2 -> L1), tile 0 |
 | `test_ex1_2_distance` | L2 load latency and iDMA time (32 KiB) of every tile, one tile at a time |
-| `test_ex1_3_size_sweep` | iDMA time vs. transfer size; 1D vs. 2D transfers of a strided block |
-| `test_ex1_4_remote_l1` | Tile 0 reading its own L1, L2 and the L1 of other tiles |
-| `test_ex1_5_contention` | Several tiles reading L2 at once: one tile, a row, a column, all |
+| `test_ex1_3_size_sweep` | iDMA time vs. transfer size; blocking vs. queued 1D transfers of a strided block |
+| `test_ex1_4_contention` | Several tiles reading L2 at once: one tile, a row, a column, all |

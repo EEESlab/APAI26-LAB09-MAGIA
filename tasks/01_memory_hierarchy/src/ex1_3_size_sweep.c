@@ -3,10 +3,9 @@
 // Part A: the nearest (x=0) and the farthest (x=MESH_X_TILES-1) tile of row 0 take turns to move
 //         256 B ... 64 KiB from L2 to their L1 with the iDMA. Fit cycles = setup + bytes / BW.
 // Part B: tile 0 copies a block of 8 KiB = R rows x L bytes out of a matrix in L2 (rows
-//         ROW_PITCH bytes apart) into a dense block in its L1, in three ways:
+//         ROW_PITCH bytes apart) into a dense block in its L1, in two ways:
 //           1) R separate 1D transfers, waiting for each one before starting the next
 //           2) R separate 1D transfers issued back to back, waiting only for the last one
-//           3) one 2D transfer
 //
 // Run:  make -C magia-sdk run tiles=4 test=test_ex1_3_size_sweep platform=gvsoc
 
@@ -60,18 +59,6 @@ static uint32_t block_1d_queued(uint32_t l2, uint32_t l1, uint32_t len, uint32_t
     // ---- STUDENT CODE END ----
 }
 
-/** 3) one 2D transfer: rows rows of len bytes, ROW_PITCH bytes apart in L2, dense in L1. */
-static uint32_t block_2d(uint32_t l2, uint32_t l1, uint32_t len, uint32_t rows)
-{
-    // ---- STUDENT CODE BEGIN (1.3c) ----
-    mg_event_t evt;
-    uint32_t t0 = perf_get_cycles();
-    mg_idma_memcpy_2d(WAIT_MODE, L2_TO_L1, l2, l1, len, ROW_PITCH, rows, &evt, NULL);
-    mg_idma_wait(L2_TO_L1, WAIT_MODE, &evt);
-    return perf_get_cycles() - t0;
-    // ---- STUDENT CODE END ----
-}
-
 int main(void)
 {
     mem_profile_init();
@@ -82,11 +69,11 @@ int main(void)
     // Part A
     for (uint32_t t = 0; t < 2; t++) {
         if (me == tiles[t]) {
-            for (uint32_t s = 0; s < N_SIZES; s++) {
-                idma_in((uint32_t)l2_src, l1, MIN_LEN << s); // warm-up pass over all the sizes
-            for (uint32_t s = 0; s < N_SIZES; s++)
-                publish(&sweep_cycles[t][s], MIN_CYCLES(idma_in((uint32_t)l2_src, l1, MIN_LEN << s)));
-            }
+            // The whole sweep runs twice and the second pass is kept: in the first one the code
+            // that measures is still being fetched from L2 into the icache.
+            for (int rep = 0; rep < 2; rep++)
+                for (uint32_t s = 0; s < N_SIZES; s++)
+                    publish(&sweep_cycles[t][s], MIN_CYCLES(idma_in((uint32_t)l2_src, l1, MIN_LEN << s)));
         }
         barrier();
     }
@@ -107,13 +94,12 @@ int main(void)
         // Part B
         static const uint32_t row_lens[] = {32, 128, 512, 2048};
         printf("Ex 1.3 B: %d B block = R rows x L bytes, rows %d B apart in L2\n", BLOCK, ROW_PITCH);
-        printf("     R      L   1D blocking   1D queued      2D\n");
+        printf("     R      L   1D blocking   1D queued\n");
         for (uint32_t i = 0; i < sizeof(row_lens) / sizeof(row_lens[0]); i++) {
-            uint32_t len = row_lens[i], rows = BLOCK / len, c[3];
+            uint32_t len = row_lens[i], rows = BLOCK / len, c[2];
             c[0] = MIN_CYCLES(block_1d_blocking((uint32_t)l2_matrix, l1, len, rows));
             c[1] = MIN_CYCLES(block_1d_queued((uint32_t)l2_matrix, l1, len, rows));
-            c[2] = MIN_CYCLES(block_2d((uint32_t)l2_matrix, l1, len, rows));
-            printf("  %4d   %4d       %7d     %7d   %7d\n", rows, len, c[0], c[1], c[2]);
+            printf("  %4d   %4d       %7d     %7d\n", rows, len, c[0], c[1]);
         }
         printf("Number of errors: 0\n");
     }

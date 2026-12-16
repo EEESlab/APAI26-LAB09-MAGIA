@@ -1,4 +1,4 @@
-// Exercise 1.5: several tiles reading from L2 at the same time.
+// Exercise 1.4: several tiles reading from L2 at the same time.
 //
 // In each scenario a group of tiles starts, after a barrier, an iDMA transfer of LEN bytes from
 // L2 (each tile from its own part of an L2 array) into its L1. At the end, tile 0 prints the
@@ -13,7 +13,7 @@
 //   A) tile 0 alone          B) row 0 (tiles 0..3)
 //   C) column 0 (0,4,8,12)   D) all the tiles
 //
-// Run:  make -C magia-sdk run tiles=4 test=test_ex1_5_contention platform=gvsoc
+// Run:  make -C magia-sdk run tiles=4 test=test_ex1_4_contention platform=gvsoc
 
 #include "mem_profile.h"
 
@@ -34,7 +34,7 @@ static uint32_t idma_in(uint32_t l2, uint32_t l1, uint32_t len)
 /** Whether tile (x, y) takes part in scenario s. */
 static int in_scenario(uint32_t s, uint32_t x, uint32_t y)
 {
-    // ---- STUDENT CODE BEGIN (1.5) ----
+    // ---- STUDENT CODE BEGIN (1.4) ----
     switch (s) {
         case 0: return x == 0 && y == 0; // A) tile 0 alone
         case 1: return y == 0;           // B) row 0
@@ -74,7 +74,7 @@ int main(void)
                     worst = cycles[s][t] > worst ? cycles[s][t] : worst;
                 }
             }
-            printf("Ex 1.5 %s: %d tiles x %d B, aggregate ", names[s], n, LEN);
+            printf("Ex 1.4 %s: %d tiles x %d B, aggregate ", names[s], n, LEN);
             print_bpc(n * LEN, worst);
             printf(" B/cycle\n");
             print_grid("  cycles per tile (0 = not taking part):", cycles[s]);
