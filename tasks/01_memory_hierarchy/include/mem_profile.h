@@ -14,26 +14,37 @@
 
 #include <stdint.h>
 #include "tile.h"
-#include "fsync.h"
 #include "eventunit.h"
 #include "mg_event.h"
 #include "mg_idma.h"
 #include "utils/performance_utils.h"
 
-#define WAIT_MODE WFE
-#define N_TILES   (MESH_X_TILES * MESH_Y_TILES)
+#define WAIT_MODE       WFE
+#define N_TILES         (MESH_X_TILES * MESH_Y_TILES)
 
 // iDMA directions (the `dir` argument of the mg_idma_* calls)
-#define L2_TO_L1 0 // AXI (L2 or another tile's L1) -> this tile's L1
-#define L1_TO_L2 1 // this tile's L1 -> AXI (L2 or another tile's L1)
+#define L2_TO_L1        0 // AXI (L2 or another tile's L1) -> this tile's L1
+#define L1_TO_L2        1 // this tile's L1 -> AXI (L2 or another tile's L1)
 
-/** Initialize the iDMA, FractalSync, event unit and cycle counter of this tile. */
+// Barrier flags, in the last 0x100 bytes of each tile's L1 (never used by the tests). Tile 0 is
+// the master: slot i (word i of its area) is written only by tile i, the release word (word 16)
+// only by tile 0. Each tile counts the barriers it has entered in word 32 of its own area.
+// Exercise 3 explains how this barrier works.
+#define SYNC_AREA(tile) ((volatile uint32_t *)(get_l1_base(tile) + L1_SIZE + 1 - 0x100))
+#define SYNC_RELEASE    16
+#define SYNC_EPOCH      32
+
+/** Initialize the iDMA, event unit, cycle counter and barrier flags of this tile. */
 static inline void mem_profile_init(void)
 {
     idma_init();
-    fsync_init();
     eu_init();
     perf_init();
+    uint32_t id               = get_hartid();
+    SYNC_AREA(id)[SYNC_EPOCH] = 0;
+    SYNC_AREA(0)[id]          = 0;
+    if (id == 0)
+        SYNC_AREA(0)[SYNC_RELEASE] = 0;
 }
 
 /**
@@ -56,8 +67,22 @@ static inline void mem_profile_init(void)
 /** Wait until every tile of the mesh reaches this point. */
 static inline void barrier(void)
 {
-    fsync_sync_global();
-    eu_fsync_wait(WAIT_MODE);
+    uint32_t id               = get_hartid();
+    volatile uint32_t *master = SYNC_AREA(0);
+    uint32_t epoch            = SYNC_AREA(id)[SYNC_EPOCH] + 1;
+    SYNC_AREA(id)[SYNC_EPOCH] = epoch;
+    master[id]                = epoch; // arrive
+    if (id == 0) {
+        for (uint32_t i = 0; i < N_TILES; i++) // wait for every tile
+            while (master[i] != epoch)
+                ;
+        master[SYNC_RELEASE] = epoch; // release them
+    } else {
+        // Poll only every ~100 cycles: each read crosses the NoC, and fewer of them disturb less
+        // the tile that is measuring while the others wait
+        while (master[SYNC_RELEASE] != epoch)
+            wait_nop(100);
+    }
 }
 
 /** Base address of the L1 of tile (x, y). */
