@@ -17,7 +17,7 @@ Your edits inside `magia-sdk/` stay in the container: *Rebuild Container* discar
 **From a terminal:**
 
 ```sh
-docker run -it --rm -v "$PWD":/workspace calindiaconu28/magia-apai26:2026-12-15
+docker run -it --rm -v "$PWD":/workspace calindiaconu28/magia-apai26:2026-12-18b
 ```
 
 ## First step: hello world on a 2x2 mesh
