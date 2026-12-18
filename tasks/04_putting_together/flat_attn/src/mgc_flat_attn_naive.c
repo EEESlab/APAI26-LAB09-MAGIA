@@ -314,16 +314,9 @@ void mgc_flat_attn_naive(uint16_t *q_inp,
             // along the columns
             l1_expminus_fp16_spatz(l1_addr_attn, l1_addr_attn, l1_addr_row_max, tiles_i, tiles_j);
 
-            // from the second K/V block on, rescaling factor exp(row_max_prev - row_max), in place
-            // in row_max_prev
+            // 1) rescaling factor of the previous blocks, in place in row_max_prev
             // ---- STUDENT CODE BEGIN (4b rescaling factor) ----
-            if (sikv > 0) {
-                l1_sub_fp16_spatz(
-                    l1_addr_row_max_prev, l1_addr_row_max_prev, l1_addr_row_max, tiles_i);
-
-                l1_exp_fp16_spatz(l1_addr_row_max_prev, l1_addr_row_max_prev, tiles_i);
-            }
-
+            // YOUR CODE HERE
             // ---- STUDENT CODE END ----
             // per-tile row sum of attn [Stile x Stile], gathered into row_gather_buf[jj, :] of the
             // first-column tile (which computes its own directly into row_gather_buf[0, :])
@@ -352,17 +345,9 @@ void mgc_flat_attn_naive(uint16_t *q_inp,
                 l1_colsum_fp16_spatz(
                     l1_addr_row_sum, l1_addr_row_gather_buf, MESH_X_TILES, tiles_i);
 
-                // from the second K/V block on, add the previous row sum rescaled by
-                // exp(row_max_prev - row_max)
+                // 2) take the row sum of the previous blocks (row_sum_prev) into account in row_sum
                 // ---- STUDENT CODE BEGIN (4b row sum) ----
-                if (sikv > 0) {
-                    l1_mul_fp16_spatz(
-                        l1_addr_row_sum_prev, l1_addr_row_max_prev, l1_addr_row_sum_prev, tiles_i);
-
-                    l1_add_fp16_spatz(
-                        l1_addr_row_sum, l1_addr_row_sum_prev, l1_addr_row_sum, tiles_i);
-                }
-
+                // YOUR CODE HERE
                 // ---- STUDENT CODE END ----
                 mg_idma_mcast_row(WAIT_MODE,
                                   1,
@@ -376,13 +361,9 @@ void mgc_flat_attn_naive(uint16_t *q_inp,
             fsync_sync_row();
             eu_fsync_wait(WAIT_MODE);
 
-            // rescale the output accumulator of the previous blocks to the new max in-place
+            // 3) make the output accumulator o of the previous blocks consistent with this block
             // ---- STUDENT CODE BEGIN (4b output) ----
-            if (sikv > 0) {
-                l1_rowscale_fp16_spatz(
-                    l1_addr_o, l1_addr_o, l1_addr_row_max_prev, tiles_i, PROJ_SIZE);
-            }
-
+            // YOUR CODE HERE
             // ---- STUDENT CODE END ----
             /**
              * STAGE 3: MATMUL Attn @ V

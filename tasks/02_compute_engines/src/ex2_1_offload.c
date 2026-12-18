@@ -62,10 +62,9 @@ static MEASURED uint32_t spatz_empty(void)
 static MEASURED uint32_t pulp_run(uint32_t task)
 {
     // ---- STUDENT CODE BEGIN (2.1) ----
-    uint32_t t0 = perf_get_cycles();
-    pulp_run_task_with_params(task, PARAMS);
-    eu_pulp_wait(WAIT_MODE);
-    return perf_get_cycles() - t0;
+    // Start `task` with its parameters (PARAMS), wait for it with WAIT_MODE, and time both together
+    /* YOUR CODE HERE */
+    return 0; // replace 0 with the measured cycles
     // ---- STUDENT CODE END ----
 }
 

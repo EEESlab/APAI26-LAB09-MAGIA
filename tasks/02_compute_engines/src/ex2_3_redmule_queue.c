@@ -42,13 +42,9 @@ static MEASURED uint32_t back_to_back(uint32_t s)
 static MEASURED uint32_t queued(uint32_t s)
 {
     // ---- STUDENT CODE BEGIN (2.3) ----
-    mg_event_t evt1, evt2;
-    uint32_t t0 = perf_get_cycles();
-    mg_redmule_matmul(WAIT_MODE, X, W1, Y1, s, s, s, &evt1, NULL);
-    mg_redmule_matmul(WAIT_MODE, X, W2, Y2, s, s, s, &evt2, NULL);
-    mg_redmule_wait(WAIT_MODE, &evt1);
-    mg_redmule_wait(WAIT_MODE, &evt2);
-    return perf_get_cycles() - t0;
+    // The same two jobs as back_to_back(), queued
+    /* YOUR CODE HERE */
+    return 0; // replace 0 with the measured cycles
     // ---- STUDENT CODE END ----
 }
 

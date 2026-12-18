@@ -35,14 +35,8 @@ static void col_barrier(void)
 static void two_level_barrier(void)
 {
     // ---- STUDENT CODE BEGIN (3.3b) ----
-    uint32_t epoch = group_arrive(SYNC_ROW);
-    if (GET_X_ID(get_hartid()) == 0) {
-        group_gather(SYNC_ROW, epoch); // my whole row has arrived
-        group_barrier(SYNC_COL);       // so have all the rows
-        group_release(SYNC_ROW, epoch);
-    } else {
-        group_wait(SYNC_ROW, epoch);
-    }
+    // Use group_arrive(), group_gather(), group_release(), group_wait() and group_barrier()
+    /* YOUR CODE HERE */
     // ---- STUDENT CODE END ----
 }
 

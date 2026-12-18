@@ -36,12 +36,9 @@ static __attribute__((noinline)) uint32_t idma_in(uint32_t l2, uint32_t l1, uint
 static int in_scenario(uint32_t s, uint32_t x, uint32_t y)
 {
     // ---- STUDENT CODE BEGIN (1.4) ----
-    switch (s) {
-        case 0: return x == 0 && y == 0; // A) tile 0 alone
-        case 1: return y == 0;           // B) row 0
-        case 2: return x == 0;           // C) column 0
-        default: return 1;               // D) all the tiles
-    }
+    // s = 0: A) tile 0 alone, 1: B) row 0, 2: C) column 0, 3: D) all the tiles
+    /* YOUR CODE HERE */
+    return 0; // replace 0
     // ---- STUDENT CODE END ----
 }
 

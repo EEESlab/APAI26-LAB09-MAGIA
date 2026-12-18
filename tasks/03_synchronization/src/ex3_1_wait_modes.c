@@ -30,7 +30,8 @@ static MEASURED uint32_t idma_wait_in(eu_wait_mode_t mode)
     uint32_t t0 = perf_get_cycles();
     mg_idma_memcpy_1d(mode, L2_TO_L1, (uint32_t)l2_src[0], DST, LEN, &evt, NULL);
     // ---- STUDENT CODE BEGIN (3.1a) ----
-    mg_idma_wait(L2_TO_L1, mode, &evt);
+    // Wait for the transfer, in the given mode
+    /* YOUR CODE HERE */
     // ---- STUDENT CODE END ----
     return perf_get_cycles() - t0;
 }
@@ -42,7 +43,8 @@ static MEASURED uint32_t redmule_wait_in(eu_wait_mode_t mode)
     uint32_t t0 = perf_get_cycles();
     mg_redmule_matmul(mode, X, W, Y, S, S, S, &evt, NULL);
     // ---- STUDENT CODE BEGIN (3.1b) ----
-    mg_redmule_wait(mode, &evt);
+    // Wait for the job, in the given mode
+    /* YOUR CODE HERE */
     // ---- STUDENT CODE END ----
     return perf_get_cycles() - t0;
 }
@@ -56,7 +58,8 @@ static uint32_t n_done;        // number of callbacks run so far
 static void on_done(mg_event_t *evt)
 {
     // ---- STUDENT CODE BEGIN (3.1c callback) ----
-    stamp[n_done++] = perf_get_cycles() - t_start;
+    // Record in stamp[] the cycle, counted from t_start, and update n_done
+    /* YOUR CODE HERE */
     // ---- STUDENT CODE END ----
 }
 
@@ -69,8 +72,8 @@ static MEASURED uint32_t callbacks(int reverse)
     for (int i = 0; i < N_XFER; i++)
         mg_idma_memcpy_1d(WFE, L2_TO_L1, (uint32_t)l2_src[i], DST + i * LEN, LEN, &evt[i], on_done);
     // ---- STUDENT CODE BEGIN (3.1c waits) ----
-    for (int i = 0; i < N_XFER; i++)
-        mg_idma_wait(L2_TO_L1, WFE, &evt[reverse ? N_XFER - 1 - i : i]);
+    // Wait for all the transfers, in order or (if reverse is set) in reverse order
+    /* YOUR CODE HERE */
     // ---- STUDENT CODE END ----
     return perf_get_cycles() - t_start;
 }

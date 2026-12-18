@@ -30,12 +30,9 @@ static uint32_t check(volatile uint32_t *dst, uint32_t len)
 static __attribute__((noinline)) uint32_t core_copy(uint32_t src, uint32_t dst, uint32_t len)
 {
     // ---- STUDENT CODE BEGIN (1.1a) ----
-    volatile uint32_t *s = (volatile uint32_t *)src;
-    volatile uint32_t *d = (volatile uint32_t *)dst;
-    uint32_t t0 = perf_get_cycles();
-    for (uint32_t i = 0; i < len / 4; i++)
-        d[i] = s[i];
-    return perf_get_cycles() - t0;
+    // Copy the len bytes 32 bits at a time and time the copy with perf_get_cycles()
+    /* YOUR CODE HERE */
+    return 0; // replace 0 with the measured cycles
     // ---- STUDENT CODE END ----
 }
 
@@ -43,11 +40,9 @@ static __attribute__((noinline)) uint32_t core_copy(uint32_t src, uint32_t dst, 
 static __attribute__((noinline)) uint32_t idma_copy(uint32_t l2, uint32_t l1, uint32_t len)
 {
     // ---- STUDENT CODE BEGIN (1.1b) ----
-    mg_event_t evt;
-    uint32_t t0 = perf_get_cycles();
-    mg_idma_memcpy_1d(WAIT_MODE, L2_TO_L1, l2, l1, len, &evt, NULL);
-    mg_idma_wait(L2_TO_L1, WAIT_MODE, &evt);
-    return perf_get_cycles() - t0;
+    // Start one 1D transfer, wait for it, and time both together
+    /* YOUR CODE HERE */
+    return 0; // replace 0 with the measured cycles
     // ---- STUDENT CODE END ----
 }
 

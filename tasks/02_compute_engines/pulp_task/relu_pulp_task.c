@@ -9,12 +9,9 @@ static void relu_entry(void *arg)
 {
     volatile act_params_t *p = (volatile act_params_t *)arg;
     // ---- STUDENT CODE BEGIN (2.2a ReLU) ----
-    uint32_t id    = cl_core_id();
-    uint32_t chunk = (p->len + NUM_PULP_CORES - 1) / NUM_PULP_CORES;
-    uint32_t i0    = id * chunk;
-    uint32_t i1    = i0 + chunk < p->len ? i0 + chunk : p->len;
-    if (i0 < i1)
-        relu_fp32_range((const float *)p->in, (float *)p->out, i0, i1);
+    // Choose the elements of this core, then call relu_fp32_range() on them
+    /* YOUR CODE HERE */
+    (void)p;
     // ---- STUDENT CODE END ----
 }
 

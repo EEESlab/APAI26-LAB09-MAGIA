@@ -21,14 +21,9 @@ static volatile uint32_t idma_cycles[N_TILES];
 static uint32_t load_latency(uint32_t src)
 {
     // ---- STUDENT CODE BEGIN (1.2a) ----
-    volatile uint32_t *s = (volatile uint32_t *)src;
-    uint32_t sum = 0;
-    uint32_t t0  = perf_get_cycles();
-    for (uint32_t i = 0; i < N_LOADS; i++)
-        sum += s[i * 16]; // a different 64-byte line each time
-    uint32_t cycles = perf_get_cycles() - t0;
-    (void)sum;
-    return cycles / N_LOADS;
+    // Time N_LOADS loads, each from a different 64-byte line
+    /* YOUR CODE HERE */
+    return 0; // replace 0 with the average cycles of one load
     // ---- STUDENT CODE END ----
 }
 
@@ -49,14 +44,10 @@ int main(void)
     uint32_t l1 = get_l1_base(me);
 
     // ---- STUDENT CODE BEGIN (1.2b) ----
-    // One tile at a time: tile `turn` measures, the others wait at the barrier.
-    for (uint32_t turn = 0; turn < N_TILES; turn++) {
-        if (me == turn) {
-            publish(&load_cycles[me], MIN_CYCLES(load_latency((uint32_t)l2_src)));
-            publish(&idma_cycles[me], MIN_CYCLES(idma_in((uint32_t)l2_src, l1, LEN)));
-        }
-        barrier();
-    }
+    // One tile at a time: load_latency(l2_src), then idma_in() of LEN bytes, each with MIN_CYCLES.
+    // Store the results with publish() in load_cycles[me] and idma_cycles[me].
+    /* YOUR CODE HERE */
+    (void)l1;
     // ---- STUDENT CODE END ----
 
     if (me == 0) {

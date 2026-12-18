@@ -160,11 +160,9 @@ def flat_attn_naive():
                 # attn [Stile x Stile] = exp(attn - row_max [Stile]), in-place, with row_max broadcast along the columns
                 spatz_expminus(attn, attn, row_max)
 
-                # from the second K/V block on, rescaling factor exp(row_max_prev - row_max), in place in row_max_prev
+                # 1) rescaling factor of the previous blocks, in place in row_max_prev
                 # ---- STUDENT CODE BEGIN (4b rescaling factor) ----
-                if sikv > 0:
-                    spatz_sub(row_max_prev, row_max_prev, row_max)
-                    spatz_exp(row_max_prev, row_max_prev)
+                # YOUR CODE HERE
                 # ---- STUDENT CODE END ----
 
                 # per-tile row sum of attn [Stile x Stile], gathered into row_gather_buf[jj, :] of the
@@ -180,19 +178,16 @@ def flat_attn_naive():
                 # [MESH_X_TILES x Stile] on the first-column tile, then multicast to the other tiles of the row
                 if jj==0:
                     spatz_colsum(row_sum, row_gather_buf)
-                    # from the second K/V block on, add the previous row sum rescaled by exp(row_max_prev - row_max)
+                    # 2) take the row sum of the previous blocks (row_sum_prev) into account in row_sum
                     # ---- STUDENT CODE BEGIN (4b row sum) ----
-                    if sikv > 0:
-                        spatz_mul(row_sum_prev, row_max_prev, row_sum_prev)
-                        spatz_add(row_sum, row_sum_prev, row_sum)
+                    # YOUR CODE HERE
                     # ---- STUDENT CODE END ----
                     idma.store(row_sum.row, row_sum).wait()
                 sync(ROW)
 
-                # rescale the output accumulator of the previous blocks to the new max in-place
+                # 3) make the output accumulator o of the previous blocks consistent with this block
                 # ---- STUDENT CODE BEGIN (4b output) ----
-                if sikv > 0:
-                    spatz_rowscale(o, o, row_max_prev)
+                # YOUR CODE HERE
                 # ---- STUDENT CODE END ----
 
                 """

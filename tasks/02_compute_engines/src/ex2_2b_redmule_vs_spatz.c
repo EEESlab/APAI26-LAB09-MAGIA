@@ -35,11 +35,9 @@ static const uint32_t sizes[] = {16, 32, 64, 128};
 static MEASURED uint32_t gemm_on_redmule(uint32_t s)
 {
     // ---- STUDENT CODE BEGIN (2.2b) ----
-    mg_event_t evt;
-    uint32_t t0 = perf_get_cycles();
-    mg_redmule_matmul(WAIT_MODE, X, W, Y_RM, s, s, s, &evt, NULL);
-    mg_redmule_wait(WAIT_MODE, &evt);
-    return perf_get_cycles() - t0;
+    // Start the RedMulE job, wait for it, and time both together
+    /* YOUR CODE HERE */
+    return 0; // replace 0 with the measured cycles
     // ---- STUDENT CODE END ----
 }
 

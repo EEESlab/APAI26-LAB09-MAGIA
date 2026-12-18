@@ -36,13 +36,9 @@ static __attribute__((noinline)) uint32_t idma_in(uint32_t l2, uint32_t l1, uint
 static __attribute__((noinline)) uint32_t block_1d_blocking(uint32_t l2, uint32_t l1, uint32_t len, uint32_t rows)
 {
     // ---- STUDENT CODE BEGIN (1.3a) ----
-    mg_event_t evt;
-    uint32_t t0 = perf_get_cycles();
-    for (uint32_t r = 0; r < rows; r++) {
-        mg_idma_memcpy_1d(WAIT_MODE, L2_TO_L1, l2 + r * ROW_PITCH, l1 + r * len, len, &evt, NULL);
-        mg_idma_wait(L2_TO_L1, WAIT_MODE, &evt);
-    }
-    return perf_get_cycles() - t0;
+    // Row r starts at l2 + r * ROW_PITCH and goes to l1 + r * len
+    /* YOUR CODE HERE */
+    return 0; // replace 0 with the measured cycles
     // ---- STUDENT CODE END ----
 }
 
@@ -51,12 +47,8 @@ static __attribute__((noinline)) uint32_t block_1d_blocking(uint32_t l2, uint32_
 static __attribute__((noinline)) uint32_t block_1d_queued(uint32_t l2, uint32_t l1, uint32_t len, uint32_t rows)
 {
     // ---- STUDENT CODE BEGIN (1.3b) ----
-    mg_event_t evt;
-    uint32_t t0 = perf_get_cycles();
-    for (uint32_t r = 0; r < rows; r++)
-        mg_idma_memcpy_1d(WAIT_MODE, L2_TO_L1, l2 + r * ROW_PITCH, l1 + r * len, len, &evt, NULL);
-    mg_idma_wait(L2_TO_L1, WAIT_MODE, &evt);
-    return perf_get_cycles() - t0;
+    /* YOUR CODE HERE */
+    return 0; // replace 0 with the measured cycles
     // ---- STUDENT CODE END ----
 }
 

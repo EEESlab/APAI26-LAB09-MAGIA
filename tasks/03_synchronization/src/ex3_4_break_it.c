@@ -54,8 +54,8 @@ static uint32_t pipeline(int variant)
             OUT[i] = value(r, id, i);
 
         // ---- STUDENT CODE BEGIN (3.4 data ready) ----
-        if (variant != NO_DATA_READY)
-            row_barrier();
+        // Barrier of the row, skipped in the variant NO_DATA_READY
+        /* YOUR CODE HERE */
         // ---- STUDENT CODE END ----
 
         // 2. Copy the left neighbour's block and check it
@@ -68,8 +68,8 @@ static uint32_t pipeline(int variant)
         }
 
         // ---- STUDENT CODE BEGIN (3.4 done reading) ----
-        if (variant != NO_DONE_READING)
-            row_barrier();
+        // Barrier of the row, skipped in the variant NO_DONE_READING
+        /* YOUR CODE HERE */
         // ---- STUDENT CODE END ----
     }
     return errors;

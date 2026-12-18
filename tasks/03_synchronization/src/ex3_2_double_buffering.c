@@ -82,9 +82,7 @@ static MEASURED uint32_t double_buf(uint32_t k)
         uint32_t cur = b % 2, nxt = 1 - cur;
 
         // ---- STUDENT CODE BEGIN (3.2 before the compute) ----
-        mg_idma_wait(L2_TO_L1, WFE, &ld[cur]); // X block b must be in L1
-        if (b >= 2)
-            mg_idma_wait(L1_TO_L2, WFE, &st[cur]); // YB(cur) holds block b - 2 until it is stored
+        /* YOUR CODE HERE */
         // ---- STUDENT CODE END ----
 
         mg_redmule_matmul(WFE, XB(cur), W_L1, YB(cur), R, N, k, &rm, NULL);
@@ -95,14 +93,13 @@ static MEASURED uint32_t double_buf(uint32_t k)
             mg_idma_memcpy_1d(WFE, L2_TO_L1, X_BLK(b + 1), XB(nxt), R * N * 2, &ld[nxt], NULL);
 
         // ---- STUDENT CODE BEGIN (3.2 before the store) ----
-        mg_redmule_wait(WFE, &rm); // Y block b must be complete
+        /* YOUR CODE HERE */
         // ---- STUDENT CODE END ----
 
         mg_idma_memcpy_1d(WFE, L1_TO_L2, Y_BLK(b, k), YB(cur), R * k * 2, &st[cur], NULL);
     }
     // ---- STUDENT CODE BEGIN (3.2 at the end) ----
-    mg_idma_wait(L1_TO_L2, WFE, &st[(NB - 2) % 2]); // the last two stores
-    mg_idma_wait(L1_TO_L2, WFE, &st[(NB - 1) % 2]);
+    /* YOUR CODE HERE */
     // ---- STUDENT CODE END ----
     return perf_get_cycles() - t0;
 }
@@ -123,16 +120,9 @@ static MEASURED uint32_t queued(uint32_t k)
         uint32_t cur = b % 2, nxt = 1 - cur;
         // RedMulE is computing block b from XB(cur) into YB(cur)
         // ---- STUDENT CODE BEGIN (3.2 queued) ----
-        if (b + 1 < NB) {
-            mg_idma_wait(L2_TO_L1, WFE, &ld[nxt]); // X block b + 1 in XB(nxt)
-            if (b >= 1)
-                mg_idma_wait(L1_TO_L2, WFE, &st[nxt]); // YB(nxt) free: block b - 1 stored
-            mg_redmule_matmul(WFE, XB(nxt), W_L1, YB(nxt), R, N, k, &rm[nxt], NULL);
-        }
-        mg_redmule_wait(WFE, &rm[cur]); // Y block b complete, XB(cur) no longer read
-        mg_idma_memcpy_1d(WFE, L1_TO_L2, Y_BLK(b, k), YB(cur), R * k * 2, &st[cur], NULL);
-        if (b + 2 < NB)
-            mg_idma_memcpy_1d(WFE, L2_TO_L1, X_BLK(b + 2), XB(cur), R * N * 2, &ld[cur], NULL);
+        // Queue the next RedMulE job, finish block b, and prepare the buffers of the blocks that
+        // follow. Wait only for what each step needs, and mind the first and the last blocks.
+        /* YOUR CODE HERE */
         // ---- STUDENT CODE END ----
     }
     mg_idma_wait(L1_TO_L2, WFE, &st[(NB - 2) % 2]);

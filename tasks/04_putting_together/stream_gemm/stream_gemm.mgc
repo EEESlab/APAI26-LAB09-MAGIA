@@ -31,16 +31,5 @@ def stream_gemm():
 
         idma.load(w, W[:, :]).wait()
         # ---- STUDENT CODE BEGIN (4a) ----
-        for b in pipeline(nb):
-            with stage(0):
-                ex = idma.load(x[b], X[b * R:(b + 1) * R, :])
-            with stage(1):
-                redmule.enqueue(x[b], w, y[b], op=MATMUL, event=rm[b])
-                ex.wait()
-                redmule.commit_start()
-            with stage(2):
-                rm[b].wait()
-                ey = idma.store(Y[b * R:(b + 1) * R, :], y[b])
-            with stage(3):
-                ey.wait()
+        # YOUR CODE HERE
         # ---- STUDENT CODE END ----

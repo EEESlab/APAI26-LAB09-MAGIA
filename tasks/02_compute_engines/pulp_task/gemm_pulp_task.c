@@ -12,13 +12,9 @@ static void gemm_entry(void *arg)
 {
     volatile gemm_params_t *p = (volatile gemm_params_t *)arg;
     // ---- STUDENT CODE BEGIN (2.2a GEMM) ----
-    uint32_t id    = cl_core_id();
-    uint32_t chunk = (p->m + NUM_PULP_CORES - 1) / NUM_PULP_CORES;
-    uint32_t r0    = id * chunk;
-    uint32_t r1    = r0 + chunk < p->m ? r0 + chunk : p->m;
-    if (r0 < r1)
-        gemm_fp32_rows((const float *)p->a, (const float *)p->b, (float *)p->c, r0, r1, p->n,
-                       p->k);
+    // Choose the rows of this core, then call gemm_fp32_rows() on them
+    /* YOUR CODE HERE */
+    (void)p;
     // ---- STUDENT CODE END ----
 }
 
